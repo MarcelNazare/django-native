@@ -1,0 +1,3 @@
+Django Native is released under the MIT License.
+
+Django is licensed under the BSD 3-Clause License. Nuitka is licensed under the Apache License 2.0. Django Native preserves and redistributes nothing that would alter those terms; compiled applications remain subject to the licences of the packages they include. See SECURITY.md and the documentation site for the full licensing review.
