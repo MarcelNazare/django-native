@@ -1,0 +1,41 @@
+name: testpypi
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref (branch or tag) to publish
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish to TestPyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/django-native
+    permissions:
+      id-token: write      # trusted publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --extra dev
+
+      - name: Publish to TestPyPI
+        run: uv run python scripts/release.py --test --ci --no-tests
+        env:
+          # If using token auth instead of trusted publishing:
+          # UV_PUBLISH_TOKEN: ${{ secrets.TESTPYPI_API_TOKEN }}
+          UV_PUBLISH_URL: https://test.pypi.org/legacy/

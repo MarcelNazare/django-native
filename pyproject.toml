@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-native"
+version = "0.2.0"
+description = "Build Django. Compile. Package. Distribute."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Django Native Contributors" }]
+requires-python = ">=3.10"
+keywords = ["django", "nuitka", "compiler", "packaging", "distribution"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.0",
+    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = [
+    "click>=8.1",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+compile = ["nuitka>=2.0", "ordered-set>=4.1", "zstandard>=0.22"]
+django  = ["django>=4.2"]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "build>=1.0",
+    "twine>=4.0",
+    "django>=4.2",
+]
+
+[project.scripts]
+django-native = "django_native.cli.app:main"
+
+[project.entry-points."django_native.backends"]
+nuitka = "django_native.backends.nuitka:NuitkaBackend"
+
+[project.urls]
+Homepage = "https://github.com/django-native/django-native"
+Documentation = "https://django-native.readthedocs.io"
+Source = "https://github.com/django-native/django-native"
+Changelog = "https://github.com/django-native/django-native/blob/main/CHANGELOG.md"
+Issues = "https://github.com/django-native/django-native/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/django_native"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "examples", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -q"
+markers = ["integration: end-to-end tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_configs = true
+ignore_missing_imports = true

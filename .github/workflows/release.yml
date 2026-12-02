@@ -1,0 +1,101 @@
+name: release
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    tags:
+      - "test-*"
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ──────────────────────────────────────────────────────────────
+  # PR: verify the package builds and meets structural invariants
+  # ──────────────────────────────────────────────────────────────
+  verify-build:
+    name: verify build (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra dev
+      - run: uv run python scripts/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-build
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/BUILD-REPORT.txt
+          retention-days: 7
+
+  # ──────────────────────────────────────────────────────────────
+  # Tagged pushes: gate publishing on the full test suite
+  # ──────────────────────────────────────────────────────────────
+  verify:
+    name: verify (tests)
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/tests.yml
+    with:
+      full-matrix: true
+
+  # ──────────────────────────────────────────────────────────────
+  # test-* tag → TestPyPI (delegated to reusable workflow)
+  # ──────────────────────────────────────────────────────────────
+  testpypi:
+    name: TestPyPI
+    if: startsWith(github.ref, 'refs/tags/test-')
+    needs: verify
+    uses: ./.github/workflows/testpypi.yml
+    secrets: inherit
+
+  # ──────────────────────────────────────────────────────────────
+  # v* tag → PyPI + GitHub Release
+  # ──────────────────────────────────────────────────────────────
+  pypi:
+    name: PyPI
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/django-native
+    permissions:
+      id-token: write      # trusted publishing to PyPI
+      contents: write      # create GitHub Release below
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --extra dev
+
+      # --ci implies --skip-git-check --no-tag --yes;
+      # --no-tests because the `verify` job already passed.
+      - name: Publish to PyPI
+        run: uv run python scripts/release.py --confirm --ci --no-tests
+        env:
+          # If using token auth instead of trusted publishing:
+          # UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/BUILD-REPORT.txt
+          fail_on_unmatched_files: false

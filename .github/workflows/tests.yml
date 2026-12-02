@@ -1,0 +1,59 @@
+name: tests
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ["docs/**", "**.md"]
+  pull_request:
+    branches: [main, master]
+  workflow_call:
+    inputs:
+      full-matrix:
+        description: Run the full compatibility matrix
+        type: boolean
+        default: true
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - run: uv sync --extra dev
+      - run: uv run pytest -q tests/unit
+
+  compatibility:
+    name: compatibility matrix
+    needs: unit
+    if: ${{ inputs.full-matrix != false }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra dev
+      - name: Run compatibility matrix
+        run: uv run python scripts/compatibility.py --json compat.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compat-report
+          path: compat.json
+          if-no-files-found: ignore
