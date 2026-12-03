@@ -714,4 +714,3 @@ Django is licensed under the BSD 3-Clause License. Nuitka is licensed under the 
   <br>
   <sub>Made with care by the Django Native contributors.</sub>
 </p>
-```
