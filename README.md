@@ -5,9 +5,9 @@
 [![PyPI version](https://img.shields.io/pypi/v/django-native.svg)](https://pypi.org/project/django-native/)
 [![Python versions](https://img.shields.io/pypi/pyversions/django-native.svg)](https://pypi.org/project/django-native/)
 [![Django versions](https://img.shields.io/badge/django-4.2%20%7C%205.0%20%7C%205.1%20%7C%205.2-092E20?logo=django)](https://www.djangoproject.com/)
-[![Tests](https://github.com/django-native/django-native/actions/workflows/tests.yml/badge.svg)](https://github.com/django-native/actions/workflows/tests.yml)
-[![Lint](https://github.com/django-native/django-native/actions/workflows/lint.yml/badge.svg)](https://github.com/django-native/actions/workflows/lint.yml)
-[![Security](https://github.com/django-native/django-native/actions/workflows/security.yml/badge.svg)](https://github.com/django-native/actions/workflows/security.yml)
+[![Tests](https://github.com/django-native/django-native/actions/workflows/tests.yml/badge.svg)](https://github.com/django-native/.github/workflows/tests.yml)
+[![Lint](https://github.com/django-native/django-native/actions/workflows/lint.yml/badge.svg)](https://github.com/django-native/.github/workflows/lint.yml)
+[![Security](https://github.com/django-native/django-native/actions/workflows/security.yml/badge.svg)](https://github.com/django-native/.github/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Django Native** is an open-source, Python-first toolkit for building Django projects, analysing their dependencies and resources, generating versioned build plans, compiling applications to native binaries, and packaging the result as distributable, validatable artifacts.
