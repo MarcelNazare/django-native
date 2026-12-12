@@ -158,7 +158,7 @@ def _apply_env_overrides(cfg: Config) -> None:
     for env_key, env_value in os.environ.items():
         if not env_key.startswith("DJANGO_NATIVE_"):
             continue
-        parts = env_key[len("DJANGO_NATIVE_"):].lower().split("_", 1)
+        parts = env_key[len("DJANGO_NATIVE_") :].lower().split("_", 1)
         if len(parts) != 2:
             continue
         section_name, field_name = parts

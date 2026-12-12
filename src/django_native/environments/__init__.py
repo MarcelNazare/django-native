@@ -33,12 +33,11 @@ def detect_environment() -> BuildEnvironment:
             env.c_compiler = found
             break
     if not env.c_compiler:
-        env.diagnostics.append(
-            "No C compiler found; Nuitka cannot build native binaries."
-        )
+        env.diagnostics.append("No C compiler found; Nuitka cannot build native binaries.")
 
     try:
         import nuitka  # noqa: F401
+
         env.nuitka_version = getattr(nuitka, "__version__", "unknown")
     except ImportError:
         env.diagnostics.append(
@@ -47,6 +46,7 @@ def detect_environment() -> BuildEnvironment:
 
     try:
         import django  # noqa: F401
+
         env.django_version = django.get_version()
     except ImportError:
         env.diagnostics.append("Django not installed in the current environment.")

@@ -50,7 +50,11 @@ class AnalysisReport:
 def inventory_distributions() -> list[Distribution]:
     out: list[Distribution] = []
     for dist in md.distributions():
-        name = dist.metadata.get("Name", "unknown")
+        try:
+            raw_name = dist.metadata["Name"]
+            name = raw_name if isinstance(raw_name, str) and raw_name else "unknown"
+        except (KeyError, TypeError):
+            name = "unknown"
         out.append(Distribution(name=name, version=dist.version))
     return sorted(out, key=lambda d: d.name.lower())
 

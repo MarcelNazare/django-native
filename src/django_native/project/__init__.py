@@ -137,8 +137,10 @@ def create_project(
             shutil.rmtree(target, ignore_errors=True)
         raise
 
+
 def _version() -> str:
     from django_native import __version__
+
     return __version__
 
 
@@ -158,6 +160,7 @@ def discover_project(start: Path | None = None) -> DiscoveredProject:
     if cfg_file.exists():
         try:
             from django_native.configuration import load_config
+
             cfg = load_config(cfg_file)
             if cfg.project.settings:
                 settings_module = cfg.project.settings
@@ -179,6 +182,7 @@ def discover_project(start: Path | None = None) -> DiscoveredProject:
     django_ver = None
     try:
         import django  # noqa: F401
+
         django_ver = django.get_version()
     except ImportError:
         pass

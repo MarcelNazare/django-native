@@ -26,12 +26,11 @@ class NuitkaBackend(CompilerBackend):
         if shutil.which("nuitka") is None:
             try:
                 import nuitka  # noqa: F401
+
                 messages.append("Nuitka available as Python module.")
             except ImportError:
                 ok = False
-                messages.append(
-                    "Nuitka not installed. Run: pip install 'django-native[compile]'"
-                )
+                messages.append("Nuitka not installed. Run: pip install 'django-native[compile]'")
         else:
             messages.append("Nuitka executable found.")
         if not any(shutil.which(c) for c in ("cc", "gcc", "clang", "cl")):
@@ -42,6 +41,7 @@ class NuitkaBackend(CompilerBackend):
     def get_version(self) -> str | None:
         try:
             import nuitka  # noqa: F401
+
             return getattr(nuitka, "__version__", "unknown")
         except ImportError:
             return None
@@ -49,9 +49,7 @@ class NuitkaBackend(CompilerBackend):
     def compile(self, build_plan: BuildManifest, project_root: Path) -> CompileResult:
         start = time.monotonic()
         output_dir = (
-            project_root
-            / build_plan.to_dict().get("project", {}).get("name", "app")
-            / "build"
+            project_root / build_plan.to_dict().get("project", {}).get("name", "app") / "build"
         )
         output_dir.mkdir(parents=True, exist_ok=True)
         entry = project_root / "manage.py"
@@ -63,18 +61,18 @@ class NuitkaBackend(CompilerBackend):
             str(entry),
         ]
         try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, check=False, timeout=1800
-            )
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1800)
         except FileNotFoundError:
             return CompileResult(
-                ok=False, output_dir=output_dir,
+                ok=False,
+                output_dir=output_dir,
                 stderr="nuitka executable not found",
                 duration_seconds=time.monotonic() - start,
             )
         except subprocess.TimeoutExpired as exc:
             return CompileResult(
-                ok=False, output_dir=output_dir,
+                ok=False,
+                output_dir=output_dir,
                 stderr=f"Compilation timed out: {exc}",
                 duration_seconds=time.monotonic() - start,
             )

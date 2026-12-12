@@ -55,10 +55,16 @@ def inspect(as_json: bool) -> None:
         click.echo(f"error: {exc}", err=True)
         sys.exit(1)
     if as_json:
-        click.echo(json.dumps(
-            {"project": result.project, "analysis": result.analysis, "resources": result.resources},
-            indent=2,
-        ))
+        click.echo(
+            json.dumps(
+                {
+                    "project": result.project,
+                    "analysis": result.analysis,
+                    "resources": result.resources,
+                },
+                indent=2,
+            )
+        )
         return
     click.echo("Django Native — Project Inspection\n")
     click.echo(f"Project: {result.project['name']}")
@@ -146,6 +152,7 @@ def package() -> None:
 def doctor() -> None:
     """Check the local environment."""
     from django_native.environments import detect_environment
+
     env = detect_environment()
     click.echo("Django Native — Doctor\n")
     click.echo(f"Python: {env.python_version} ({env.python_executable})")
@@ -163,6 +170,7 @@ def doctor() -> None:
 def config() -> None:
     """Show the effective configuration."""
     from django_native.configuration import load_config
+
     cfg = load_config()
     click.echo(json.dumps(cfg.to_dict(), indent=2))
 
@@ -193,6 +201,7 @@ def plugin_list() -> None:
 def clean() -> None:
     """Remove build artifacts."""
     from django_native.configuration import load_config
+
     cfg = load_config()
     dist = Path.cwd() / cfg.build.output
     if dist.exists():

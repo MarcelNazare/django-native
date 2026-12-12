@@ -54,12 +54,18 @@ def run_case(py: str, dj: str) -> Result:
 
     # uv will download the interpreter if not already installed.
     cmd = [
-        "uv", "run",
+        "uv",
+        "run",
         "--isolated",
-        "--python", py,
-        "--with", f"Django~={dj}.0",
-        "--with", f"{ROOT}[dev]",
-        "pytest", "-q", "tests/unit",
+        "--python",
+        py,
+        "--with",
+        f"Django~={dj}.0",
+        "--with",
+        f"{ROOT}[dev]",
+        "pytest",
+        "-q",
+        "tests/unit",
     ]
 
     print(f"  $ {' '.join(cmd)}")

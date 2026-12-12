@@ -13,11 +13,19 @@ from django_native.validation import validate_package
 
 def _manifest(tmp_path: Path):
     project = DiscoveredProject(
-        root=tmp_path, manage_py=tmp_path / "manage.py",
-        settings_module="demo.settings", project_package="demo", apps=["demo"],
+        root=tmp_path,
+        manage_py=tmp_path / "manage.py",
+        settings_module="demo.settings",
+        project_package="demo",
+        apps=["demo"],
     )
-    return build_manifest(project, load_config(Path("/nonexistent")),
-                          AnalysisReport(), ResourceReport(), DiagnosticReport())
+    return build_manifest(
+        project,
+        load_config(Path("/nonexistent")),
+        AnalysisReport(),
+        ResourceReport(),
+        DiagnosticReport(),
+    )
 
 
 def test_package_contains_manifest_and_checksums(tmp_path: Path):
@@ -32,7 +40,11 @@ def test_package_contains_manifest_and_checksums(tmp_path: Path):
 
 def test_package_creates_zip(tmp_path: Path):
     result = assemble_package(
-        _manifest(tmp_path), tmp_path, ResourceReport(), tmp_path / "dist", make_zip=True,
+        _manifest(tmp_path),
+        tmp_path,
+        ResourceReport(),
+        tmp_path / "dist",
+        make_zip=True,
     )
     assert result.archive is not None
     assert zipfile.is_zipfile(result.archive)
@@ -40,7 +52,10 @@ def test_package_creates_zip(tmp_path: Path):
 
 def test_validate_passes_on_good_package(tmp_path: Path):
     result = assemble_package(
-        _manifest(tmp_path), tmp_path, ResourceReport(), tmp_path / "dist",
+        _manifest(tmp_path),
+        tmp_path,
+        ResourceReport(),
+        tmp_path / "dist",
     )
     report = validate_package(result)
     assert report.passed

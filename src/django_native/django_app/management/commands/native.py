@@ -21,9 +21,7 @@ class Command(BaseCommand):
     help = "Run Django Native operations from within a Django project."
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            "action", choices=["inspect", "plan", "build", "test", "package"]
-        )
+        parser.add_argument("action", choices=["inspect", "plan", "build", "test", "package"])
         parser.add_argument("--output", type=Path, default=None)
 
     def handle(self, *args, **options):
@@ -31,9 +29,9 @@ class Command(BaseCommand):
         try:
             if action == "inspect":
                 result = inspect_project()
-                self.stdout.write(json.dumps(
-                    {"project": result.project, "analysis": result.analysis}, indent=2
-                ))
+                self.stdout.write(
+                    json.dumps({"project": result.project, "analysis": result.analysis}, indent=2)
+                )
             elif action == "plan":
                 result = plan_project(output=options.get("output"))
                 self.stdout.write(json.dumps(result.manifest, indent=2))
