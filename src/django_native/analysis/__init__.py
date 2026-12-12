@@ -61,12 +61,14 @@ def inventory_distributions() -> list[Distribution]:
 
 def scan_imports(root: Path) -> AnalysisReport:
     report = AnalysisReport()
+
     for py_file in _iter_python(root):
         try:
             tree = ast.parse(py_file.read_text(encoding="utf-8"))
         except (SyntaxError, UnicodeDecodeError):
             report.diagnostics.warn("DN3001", f"Could not parse {py_file}")
             continue
+
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
@@ -79,13 +81,19 @@ def scan_imports(root: Path) -> AnalysisReport:
                     arg = node.args[0] if node.args else None
                     if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
                         report.dynamic_imports.append(
-                            ImportRecord(arg.value, py_file, node.lineno, dynamic=True)
+                            ImportRecord(
+                                arg.value,
+                                py_file,
+                                node.lineno,
+                                dynamic=True,
+                            )
                         )
                     else:
                         report.diagnostics.warn(
                             "DN3002",
                             f"Dynamic import with non-literal argument in {py_file}:{node.lineno}",
                         )
+
     return report
 
 
@@ -103,18 +111,22 @@ def _iter_python(root: Path):
             continue
         yield path
 
-#FIXED
+
 def resolve_missing(report: AnalysisReport) -> None:
     """Flag imports not resolvable in the current environment."""
     seen: set[str] = set()
+
     for record in report.imports:
         top = record.module.split(".")[0]
         if not top or top == "__future__" or top in seen:
             continue
+
         seen.add(top)
+
         try:
             spec = importlib.util.find_spec(top)
         except (ImportError, ValueError):
             spec = None
+
         if spec is None:
             report.missing.append(top)
