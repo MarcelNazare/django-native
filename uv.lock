@@ -836,6 +836,7 @@ django = [
 [package.dev-dependencies]
 dev = [
     { name = "pip-audit" },
+    { name = "pytest" },
 ]
 
 [package.metadata]
@@ -857,7 +858,10 @@ requires-dist = [
 provides-extras = ["compile", "django", "dev"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pip-audit", specifier = ">=2.10.1" }]
+dev = [
+    { name = "pip-audit", specifier = ">=2.10.1" },
+    { name = "pytest", specifier = ">=9.2.0" },
+]
 
 [[package]]
 name = "docutils"
