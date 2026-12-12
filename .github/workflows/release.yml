@@ -75,20 +75,15 @@ jobs:
       contents: write      # create GitHub Release below
     steps:
       - uses: actions/checkout@v4
-
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-
       - run: uv sync --extra dev
 
       # --ci implies --skip-git-check --no-tag --yes;
       # --no-tests because the `verify` job already passed.
       - name: Publish to PyPI
         run: uv run python scripts/release.py --confirm --ci --no-tests
-        env:
-          # If using token auth instead of trusted publishing:
-          # UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

@@ -72,4 +72,6 @@ def generate_launcher(manifest: BuildManifest, output_dir: Path) -> RuntimeScrip
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / "launcher.py"
     path.write_text(script, encoding="utf-8")
-    return RuntimeScript(path=path, host=runtime.get("host", "127.0.0.1"), port=runtime.get("port", 8000))
+    return RuntimeScript(
+        path=path, host=runtime.get("host", "127.0.0.1"), port=runtime.get("port", 8000)
+    )

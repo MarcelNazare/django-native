@@ -9,8 +9,8 @@ from pathlib import Path
 
 from django_native.backends import (
     BackendCheckResult,
-    CompileResult,
     CompilerBackend,
+    CompileResult,
     register_backend,
 )
 from django_native.planning import BuildManifest

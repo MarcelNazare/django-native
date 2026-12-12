@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from django_native.configuration import load_config, validate_config, Config
+from django_native.configuration import load_config
 from django_native.diagnostics import DjangoNativeError
 
 

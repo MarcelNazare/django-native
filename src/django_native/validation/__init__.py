@@ -40,5 +40,7 @@ def validate_package(result: PackageResult) -> ValidationReport:
     report.checks.append(Check("Package manifest present", result.manifest_path.is_file()))
     report.checks.append(Check("Checksums present", result.checksums_path.is_file()))
     report.checks.append(Check("Resources collected", (result.root / "resources").is_dir()))
-    report.checks.append(Check("Files enumerated", result.file_count > 0, f"{result.file_count} files"))
+    report.checks.append(
+        Check("Files enumerated", result.file_count > 0, f"{result.file_count} files")
+    )
     return report

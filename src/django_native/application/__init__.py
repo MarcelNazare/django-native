@@ -8,7 +8,8 @@ from pathlib import Path
 from django_native.analysis import inventory_distributions, resolve_missing, scan_imports
 from django_native.analysis.resources import analyze_resources
 from django_native.configuration import load_config
-from django_native.diagnostics import DiagnosticReport, DjangoNativeError
+from django_native.diagnostics import DiagnosticReport
+from django_native.diagnostics import DjangoNativeError as DjangoNativeError
 from django_native.planning import build_manifest, write_manifest
 from django_native.project import create_project, discover_project
 
@@ -22,7 +23,9 @@ class InitResult:
 
 def init_project(name: str, directory: Path | None = None, force: bool = False) -> InitResult:
     created = create_project(name, directory=directory, force=force)
-    return InitResult(name=created.name, root=str(created.root), config_path=str(created.config_path))
+    return InitResult(
+        name=created.name, root=str(created.root), config_path=str(created.config_path)
+    )
 
 
 def _analyze(root: Path):

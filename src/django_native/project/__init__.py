@@ -170,7 +170,11 @@ def discover_project(start: Path | None = None) -> DiscoveredProject:
     wsgi = f"{project_package}.wsgi" if (root / project_package / "wsgi.py").exists() else None
     asgi = f"{project_package}.asgi" if (root / project_package / "asgi.py").exists() else None
 
-    dep_files = [p for p in (root / "requirements.txt", root / "pyproject.toml", root / "setup.py") if p.exists()]
+    dep_files = [
+        p
+        for p in (root / "requirements.txt", root / "pyproject.toml", root / "setup.py")
+        if p.exists()
+    ]
 
     django_ver = None
     try:

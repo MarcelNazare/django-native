@@ -3,14 +3,24 @@
 from __future__ import annotations
 
 import ast
-import importlib.util
 import importlib.metadata as md
+import importlib.util
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from django_native.diagnostics import DiagnosticReport
 
-_IGNORE_PARTS = {".venv", "venv", "__pycache__", "dist", "build", "node_modules", ".git", ".tox", ".mypy_cache"}
+_IGNORE_PARTS = {
+    ".venv",
+    "venv",
+    "__pycache__",
+    "dist",
+    "build",
+    "node_modules",
+    ".git",
+    ".tox",
+    ".mypy_cache",
+}
 
 
 @dataclass
@@ -40,7 +50,7 @@ class AnalysisReport:
 def inventory_distributions() -> list[Distribution]:
     out: list[Distribution] = []
     for dist in md.distributions():
-        name = dist.metadata["Name"] if "Name" in dist.metadata else "unknown"
+        name = dist.metadata.get("Name", "unknown")
         out.append(Distribution(name=name, version=dist.version))
     return sorted(out, key=lambda d: d.name.lower())
 

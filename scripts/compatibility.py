@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -104,7 +103,9 @@ def render_matrix(results: list[Result]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--python", action="append", help="Filter by Python version")
     parser.add_argument("--django", action="append", help="Filter by Django version")
     parser.add_argument("--list", action="store_true", help="List planned cases only")
@@ -118,7 +119,9 @@ def main() -> int:
     for py in pythons:
         for dj in djangos:
             if not pair_supported(py, dj):
-                results.append(Result(python=py, django=dj, status="SKIP", message="unsupported pair"))
+                results.append(
+                    Result(python=py, django=dj, status="SKIP", message="unsupported pair")
+                )
             else:
                 results.append(Result(python=py, django=dj, status="PENDING"))
 
@@ -147,7 +150,9 @@ def main() -> int:
     render_matrix(results)
 
     if args.json:
-        args.json.write_text(json.dumps([asdict(r) for r in results], indent=2) + "\n", encoding="utf-8")
+        args.json.write_text(
+            json.dumps([asdict(r) for r in results], indent=2) + "\n", encoding="utf-8"
+        )
         print(f"\nReport written to {args.json}")
 
     return 1 if any(r.status == "FAIL" for r in results) else 0

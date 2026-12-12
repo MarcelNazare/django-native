@@ -134,7 +134,7 @@ def load_config(path: Path | None = None) -> Config:
                 data = tomllib.load(fh)
         except tomllib.TOMLDecodeError as exc:
             raise DjangoNativeError(f"Invalid TOML in {path}: {exc}", code="DN1001") from exc
-        for name, cls in _SECTION_MAP.items():
+        for name, _cls in _SECTION_MAP.items():
             if name == "analysis":
                 continue
             _apply_section(getattr(cfg, name), data.get(name, {}))
@@ -188,6 +188,8 @@ def validate_config(cfg: Config) -> None:
     if cfg.compiler.mode not in ("standalone", "onefile"):
         raise DjangoNativeError(f"Unsupported compiler mode: {cfg.compiler.mode}", code="DN1004")
     if cfg.runtime.profile not in ("local", "server", "portable"):
-        raise DjangoNativeError(f"Unsupported runtime profile: {cfg.runtime.profile}", code="DN1005")
+        raise DjangoNativeError(
+            f"Unsupported runtime profile: {cfg.runtime.profile}", code="DN1005"
+        )
     if not (1 <= cfg.runtime.port <= 65535):
         raise DjangoNativeError(f"Invalid port: {cfg.runtime.port}", code="DN1006")

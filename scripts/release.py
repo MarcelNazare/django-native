@@ -107,7 +107,9 @@ def run_tests() -> None:
 def build() -> list[Path]:
     print("\nBuilding with uv…")
     run(["python", str(ROOT / "scripts" / "build.py")], capture=False)
-    artifacts = sorted(DIST.glob("django_native-*.whl")) + sorted(DIST.glob("django_native-*.tar.gz"))
+    artifacts = sorted(DIST.glob("django_native-*.whl")) + sorted(
+        DIST.glob("django_native-*.tar.gz")
+    )
     if not artifacts:
         raise ReleaseError("build produced no artifacts")
     return artifacts
@@ -195,10 +197,9 @@ def main() -> int:
 
         if args.confirm:
             print(f"\nAbout to publish v{version} to PyPI and tag the release.")
-            if not args.yes:
-                if not prompt("Continue?"):
-                    print("Aborted.")
-                    return 1
+            if not args.yes and not prompt("Continue?"):
+                print("Aborted.")
+                return 1
             publish(artifacts, test=False)
             if not args.no_tag:
                 create_tag(version)

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from django_native.analysis import scan_imports, inventory_distributions, resolve_missing
+from django_native.analysis import inventory_distributions, resolve_missing, scan_imports
 from django_native.analysis.resources import analyze_resources
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import shutil
@@ -56,10 +57,8 @@ def assemble_package(
                 rel = Path(item.path.name)
             target = dest / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            try:
+            with contextlib.suppress(FileNotFoundError, shutil.SameFileError):
                 shutil.copy2(item.path, target)
-            except (FileNotFoundError, shutil.SameFileError):
-                pass
 
     # Launcher (if generated in dist/)
     launcher = project_root / "dist" / "launcher.py"

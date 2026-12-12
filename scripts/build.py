@@ -31,7 +31,9 @@ REQUIRED_WHEEL = [
 REQUIRED_SDIST = ["pyproject.toml", "README.md", "LICENSE", "CHANGELOG.md"]
 
 
-def run(cmd: list[str], *, check: bool = True, capture: bool = False) -> subprocess.CompletedProcess:
+def run(
+    cmd: list[str], *, check: bool = True, capture: bool = False
+) -> subprocess.CompletedProcess:
     print(f"$ {' '.join(cmd)}")
     return subprocess.run(cmd, cwd=ROOT, check=check, capture_output=capture, text=True)
 
@@ -61,7 +63,9 @@ def build(outdir: Path) -> list[Path]:
     # uv build honours [build-system] in pyproject.toml (hatchling here).
     # It does not require build or hatchling to be pre-installed in the venv.
     run(["uv", "build", "--out-dir", str(outdir)])
-    artifacts = sorted(outdir.glob("django_native-*.whl")) + sorted(outdir.glob("django_native-*.tar.gz"))
+    artifacts = sorted(outdir.glob("django_native-*.whl")) + sorted(
+        outdir.glob("django_native-*.tar.gz")
+    )
     if not artifacts:
         raise SystemExit("error: uv build produced no artifacts")
     return artifacts
@@ -111,7 +115,9 @@ def report(outdir: Path, artifacts: list[Path]) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--outdir", type=Path, default=DEFAULT_OUTDIR)
     parser.add_argument("--no-clean", action="store_true")
     parser.add_argument("--no-verify", action="store_true")
