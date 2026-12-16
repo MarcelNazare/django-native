@@ -24,13 +24,22 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - run: uv sync --extra dev
-      - run: uv run python scripts/build.py
-      - uses: actions/upload-artifact@v4
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Build package
+        run: uv run python scripts/build.py
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: pr-build
           path: |
@@ -44,7 +53,7 @@ jobs:
   # ──────────────────────────────────────────────────────────────
   verify:
     name: verify (tests)
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/tests.yml
     with:
       full-matrix: true
@@ -76,11 +85,16 @@ jobs:
       id-token: write      # trusted publishing to PyPI
       contents: write      # create GitHub Release below
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - run: uv sync --extra dev
+
+      - name: Install dependencies
+        run: uv sync --extra dev
 
       # --ci implies --skip-git-check --no-tag --yes;
       # --no-tests because the `verify` job already passed.
