@@ -183,9 +183,8 @@ def main() -> int:
         print("\nChecking version consistency…")
         version = check_versions()
 
-        if tag_exists(version) and not args.dry_run:
-            if not (args.ci and tag_matches_head(version)):
-                raise ReleaseError(f"Tag v{version} already exists — bump version first")
+        if tag_exists(version) and not args.dry_run and not (args.ci and tag_matches_head(version)):
+            raise ReleaseError(f"Tag v{version} already exists — bump version first")
 
         if not args.no_tests:
             run_tests()
