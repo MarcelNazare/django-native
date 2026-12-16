@@ -1,4 +1,4 @@
-## [1.0.1] - 2026-12-16
+## [1.0.2] - 2026-12-16
 
 ### Fixed
-- Release workflow and dependency audit fixes for `v1.0.1`.
+- Release workflow, audit check, and version alignment for `v1.0.2`.
