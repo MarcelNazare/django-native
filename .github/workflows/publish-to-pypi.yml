@@ -1,0 +1,63 @@
+name: publish-to-pypi
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ──────────────────────────────────────────────────────────────
+  # Gate publishing on the full test suite
+  # ──────────────────────────────────────────────────────────────
+  verify:
+    name: verify (tests)
+    uses: ./.github/workflows/tests.yml
+    with:
+      full-matrix: true
+
+  # ──────────────────────────────────────────────────────────────
+  # Build, publish to PyPI via Trusted Publishing, & create Release
+  # ──────────────────────────────────────────────────────────────
+  publish:
+    name: Publish to PyPI
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/django-native
+    permissions:
+      id-token: write      # PyPI Trusted Publishing (OIDC)
+      contents: write      # Create GitHub Release
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Publish to PyPI
+        run: uv run python scripts/release.py --confirm --ci --no-tests
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/BUILD-REPORT.txt
+          fail_on_unmatched_files: false
