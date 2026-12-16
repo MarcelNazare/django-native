@@ -99,6 +99,15 @@ def tag_exists(version: str) -> bool:
     return result.returncode == 0
 
 
+def tag_matches_head(version: str) -> bool:
+    tag = f"v{version}"
+    resolved = run(["git", "rev-parse", "--verify", f"{tag}^{{commit}}"], check=False)
+    if resolved.returncode != 0:
+        return False
+    head = git("rev-parse", "HEAD")
+    return (resolved.stdout or "").strip() == head
+
+
 def run_tests() -> None:
     print("\nRunning tests…")
     run(["uv", "run", "pytest", "-q"], capture=False)
@@ -150,7 +159,6 @@ def main() -> int:
     parser.add_argument("--no-tests", action="store_true")
     parser.add_argument("--no-tag", action="store_true")
     parser.add_argument("--skip-git-check", action="store_true")
-    # Add after --skip-git-check
     parser.add_argument("--yes", "-y", action="store_true", help="Skip confirmation prompt")
     parser.add_argument(
         "--ci",
@@ -159,7 +167,6 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    # After parsing, before checks:
     if args.ci:
         args.skip_git_check = True
         args.no_tag = True
@@ -177,7 +184,8 @@ def main() -> int:
         version = check_versions()
 
         if tag_exists(version) and not args.dry_run:
-            raise ReleaseError(f"Tag v{version} already exists — bump version first")
+            if not (args.ci and tag_matches_head(version)):
+                raise ReleaseError(f"Tag v{version} already exists — bump version first")
 
         if not args.no_tests:
             run_tests()
