@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-native"
-version = "1.0.0"
+version = "1.0.1"
 description = "Build Django. Compile. Package. Distribute."
 readme = "README.md"
 license = { text = "MIT" }

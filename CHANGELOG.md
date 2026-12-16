@@ -1,4 +1,4 @@
-## [1.0.0] - 2026-12-16
+## [1.0.1] - 2026-12-16
 
-### Added
-- Initial public release of `django-native` (`1.0.0`).
+### Fixed
+- Release workflow and dependency audit fixes for `v1.0.1`.
